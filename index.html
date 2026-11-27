@@ -51,6 +51,7 @@ header p{margin:0;color:var(--mute)}
 @media(max-width:600px){.chs{grid-template-columns:1fr}}
 .btn.inf{background:#b69cff;color:#1b1030}
 .btn.hard{background:#ff6a5a;color:#2a0806}
+.s0wrap{max-height:min(52vh,420px);overflow-y:auto;border-radius:12px}.s0wrap thead th{position:sticky;top:0;background:#1d1828}
 .oldseason{position:absolute;right:12px;bottom:10px;background:none;border:0;color:var(--mute);opacity:.35;font:11px system-ui;cursor:pointer;padding:6px}.oldseason:hover,.oldseason:focus-visible{opacity:.8}
 .dinfo{width:min(360px,86vw)!important}.dinfo td:first-child{color:var(--ink)!important;font-weight:400!important}.dinfo td:last-child{text-align:right;color:#ffb3a8;font-weight:600}
 .tabs{display:flex;gap:6px;justify-content:center}.tabs button{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:15px "Do Hyeon",system-ui;cursor:pointer}.tabs button.on{background:var(--xp);color:#0d1f1b;border-color:var(--xp)}.tabs button.on.i{background:#b69cff;color:#1b1030;border-color:#b69cff}.tabs button.on.h{background:#ff6a5a;color:#2a0806;border-color:#ff6a5a}
@@ -412,7 +413,7 @@ function hide(){ov.hidden=true;cv.focus&&cv.focus()}
 /* 지난 시즌(5분 버전) 기록: 서버에 보관된 표를 읽기 전용으로 보여 줌 */
 async function showSeason0(){const back=rankView?rankView.diff:'normal';show('<p class="rsrc">불러오는 중…</p>');let rows=null;try{rows=await rpc('get_season0',{})}catch(e){}
   const body=Array.isArray(rows)&&rows.length?rows.map(x=>`<tr><td>${+x.rank}</td><td>${esc(x.name)}</td><td>${fmtT(+x.t)}</td><td>Lv ${esc(x.lv)}</td><td>${esc(x.kills)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">${rows?'보관된 기록이 없어요':'기록을 불러오지 못했어요'}</td></tr>`;
-  show(`<p class="rsrc">시즌 0 · 보스 5분 버전</p><h2 class="rh">도움주신분들</h2><table class="rank"><thead><tr><th>순위</th><th>닉네임</th><th>시간</th><th>레벨</th><th>처치</th></tr></thead><tbody>${body}</tbody></table><div class="btns"><button class="btn ghost" data-a="rankd" data-d="${back}">돌아가기</button></div>`)}
+  show(`<p class="rsrc">시즌 0 · 보스 5분 버전</p><h2 class="rh">도움주신분들</h2><p class="rsrc">${Array.isArray(rows)&&rows.length?rows.length+'명':''}</p><div class="s0wrap"><table class="rank"><thead><tr><th>순위</th><th>닉네임</th><th>시간</th><th>레벨</th><th>처치</th></tr></thead><tbody>${body}</tbody></table></div><div class="btns"><button class="btn ghost" data-a="rankd" data-d="${back}">돌아가기</button></div>`)}
 function hardInfo(){const d=DIFFS.hard,x=v=>v+'배';show(`<h2 class="rh">어려움</h2><p>보통보다 훨씬 거세게 몰려와요. 경험치는 보통과 같아요.</p>
   <table class="rank dinfo"><tbody><tr><td>적 체력</td><td>${x(d.hp)}</td></tr><tr><td>적 수</td><td>${x(d.spawn)}</td></tr><tr><td>적 속도</td><td>${x(d.spd)}</td></tr><tr><td>적이 주는 피해</td><td>${x(d.dmg)}</td></tr><tr><td>보스 체력</td><td>${x(d.boss/DIFFS.normal.boss)} (${d.boss.toLocaleString()})</td></tr><tr><td>보스 패턴</td><td>더 자주</td></tr></tbody></table>
   <div class="btns"><button class="btn hard" data-a="go" data-d="hard">어려움 시작</button><button class="btn ghost" data-a="home">뒤로</button></div>`)}
