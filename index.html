@@ -51,8 +51,6 @@ header p{margin:0;color:var(--mute)}
 @media(max-width:600px){.chs{grid-template-columns:1fr}}
 .btn.inf{background:#b69cff;color:#1b1030}
 .btn.hard{background:#ff6a5a;color:#2a0806}
-.s0wrap{max-height:min(52vh,420px);overflow-y:auto;border-radius:12px}.s0wrap thead th{position:sticky;top:0;background:#1d1828}
-.oldseason{position:absolute;right:12px;bottom:10px;background:none;border:0;color:var(--mute);opacity:.35;font:11px system-ui;cursor:pointer;padding:6px}.oldseason:hover,.oldseason:focus-visible{opacity:.8}
 .dinfo{width:min(360px,86vw)!important}.dinfo td:first-child{color:var(--ink)!important;font-weight:400!important}.dinfo td:last-child{text-align:right;color:#ffb3a8;font-weight:600}
 .tabs{display:flex;gap:6px;justify-content:center}.tabs button{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:15px "Do Hyeon",system-ui;cursor:pointer}.tabs button.on{background:var(--xp);color:#0d1f1b;border-color:var(--xp)}.tabs button.on.i{background:#b69cff;color:#1b1030;border-color:#b69cff}.tabs button.on.h{background:#ff6a5a;color:#2a0806;border-color:#ff6a5a}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
@@ -411,9 +409,6 @@ $('#pb').addEventListener('click',()=>{if(state==='play'||state==='pause')toggle
 function show(h){ov.innerHTML=h;ov.hidden=false;const b=ov.querySelector('button');b&&b.focus({preventScroll:true})}
 function hide(){ov.hidden=true;cv.focus&&cv.focus()}
 /* 지난 시즌(5분 버전) 기록: 서버에 보관된 표를 읽기 전용으로 보여 줌 */
-async function showSeason0(){const back=rankView?rankView.diff:'normal';show('<p class="rsrc">불러오는 중…</p>');let rows=null;try{rows=await rpc('get_season0',{})}catch(e){}
-  const body=Array.isArray(rows)&&rows.length?rows.map(x=>`<tr><td>${+x.rank}</td><td>${esc(x.name)}</td><td>${fmtT(+x.t)}</td><td>Lv ${esc(x.lv)}</td><td>${esc(x.kills)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">${rows?'보관된 기록이 없어요':'기록을 불러오지 못했어요'}</td></tr>`;
-  show(`<p class="rsrc">시즌 0 · 보스 5분 버전</p><h2 class="rh">도움주신분들</h2><p class="rsrc">${Array.isArray(rows)&&rows.length?rows.length+'명':''}</p><div class="s0wrap"><table class="rank"><thead><tr><th>순위</th><th>닉네임</th><th>시간</th><th>레벨</th><th>처치</th></tr></thead><tbody>${body}</tbody></table></div><div class="btns"><button class="btn ghost" data-a="rankd" data-d="${back}">돌아가기</button></div>`)}
 function hardInfo(){const d=DIFFS.hard,x=v=>v+'배';show(`<h2 class="rh">어려움</h2><p>보통보다 훨씬 거세게 몰려와요. 경험치는 보통과 같아요.</p>
   <table class="rank dinfo"><tbody><tr><td>적 체력</td><td>${x(d.hp)}</td></tr><tr><td>적 수</td><td>${x(d.spawn)}</td></tr><tr><td>적 속도</td><td>${x(d.spd)}</td></tr><tr><td>적이 주는 피해</td><td>${x(d.dmg)}</td></tr><tr><td>보스 체력</td><td>${x(d.boss/DIFFS.normal.boss)} (${d.boss.toLocaleString()})</td></tr><tr><td>보스 패턴</td><td>더 자주</td></tr></tbody></table>
   <div class="btns"><button class="btn hard" data-a="go" data-d="hard">어려움 시작</button><button class="btn ghost" data-a="home">뒤로</button></div>`)}
@@ -502,7 +497,7 @@ ov.addEventListener('submit',async e=>{e.preventDefault();if(!lastRun)return;con
   const a=localAll(),id=Date.now()+'-'+Math.random().toString(36).slice(2,7);a.push({...rec,diff,id});rankSave(a.slice(0,500));lastRun=null;showRank(id,null,diff)});
 async function showRank(myId,msg,diff){diff=DIFFS[diff]?diff:DIFF.id;const tok=++rankTok;rankView={id:myId,msg,diff};
   const tabs=`<div class="tabs" role="tablist">${DORDER.map(k=>DIFFS[k]).map(d=>`<button role="tab" data-a="rankd" data-d="${d.id}" class="${d.id===diff?'on':''}${d.id==='hard'?' h':''}${d.id==='inf'?' i':''}" aria-selected="${d.id===diff}">${d.name}</button>`).join('')}</div>`;
-  const frame=body=>`<p class="rsrc">챕터 1 · 부산 산책로</p><h2 class="rh">${diff==='inf'?'무한 모드 랭킹':'보스 처치 랭킹'}</h2>${tabs}${body}<div class="btns"><button class="btn" data-a="go" data-d="${diff}">${DIFFS[diff].name}으로 재시작</button>${SUPA?`<button class="btn ghost" data-a="rankd" data-d="${diff}">새로고침</button>`:''}<button class="btn ghost" data-a="home">처음 화면</button></div>${SUPA?'<button class="oldseason" data-a="season0">도움주신분들</button>':''}`;
+  const frame=body=>`<p class="rsrc">챕터 1 · 부산 산책로</p><h2 class="rh">${diff==='inf'?'무한 모드 랭킹':'보스 처치 랭킹'}</h2>${tabs}${body}<div class="btns"><button class="btn" data-a="go" data-d="${diff}">${DIFFS[diff].name}으로 재시작</button>${SUPA?`<button class="btn ghost" data-a="rankd" data-d="${diff}">새로고침</button>`:''}<button class="btn ghost" data-a="home">처음 화면</button></div>`;
   if(SUPA)show(frame('<p class="rsrc">모든 플레이어 랭킹 불러오는 중…</p><table class="rank"><tbody><tr><td class="empty">잠시만 기다려 주세요</td></tr></tbody></table>'));
   let b;try{b=await getBoard(myId,diff)}catch(e){b={top:[],me:null,src:'error'}}
   if(tok!==rankTok)return;
@@ -522,7 +517,7 @@ function showInv(fromPause){if(state==='play'){state='pause';joy.on=false;SND.ct
   const ws_=Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='w'),ps=Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='p'),sort=a=>a.sort((x,y)=>(owned[y]||0)-(owned[x]||0)),cnt=a=>a.filter(k=>owned[k]).length;
   show(`<h2 class="rh">내 장비</h2><p class="rsrc">Lv ${P.lv} · ${fmt(time)} · 처치 ${kills}</p><div class="eq"><div><h3>무기<small>${cnt(ws_)}/${ws_.length}</small></h3>${sort(ws_).map(card).join('')}</div><div><h3>패시브<small>${cnt(ps)}/${ps.length}</small></h3>${sort(ps).map(card).join('')}</div></div>${Object.keys(infTaken).length?`<p class="rsrc">무한 강화: ${Object.entries(infTaken).map(([k,n])=>INFC[k].name.replace('강화 · ','')+' ×'+n).join(' · ')}</p>`:''}<div class="btns"><button class="btn" data-a="resume">계속 (I · Tab)</button></div>`)}
 $('#ib').addEventListener('click',()=>{if(state==='play')showInv();else if(state==='pause'&&ov.querySelector('.eq'))togglePause()});
-ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='go')begin(b.dataset.d);else if(a==='rankd')showRank(null,null,b.dataset.d);else if(a==='hardinfo')hardInfo();else if(a==='season0')showSeason0();else if(a==='infinfo')infInfo();else if(a==='boss')bossTest();else if(a==='rank')showRank(null);else if(a==='home')title();else if(a==='resume')togglePause();else if(a==='inv')showInv(true);else if(a==='pick')pick(+b.dataset.i)});
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='go')begin(b.dataset.d);else if(a==='rankd')showRank(null,null,b.dataset.d);else if(a==='hardinfo')hardInfo();else if(a==='infinfo')infInfo();else if(a==='boss')bossTest();else if(a==='rank')showRank(null);else if(a==='home')title();else if(a==='resume')togglePause();else if(a==='inv')showInv(true);else if(a==='pick')pick(+b.dataset.i)});
 function renderInv(){const el=$('#inv');if(!el)return;el.innerHTML=Object.keys(owned).map(k=>`<span class="${ITEMS[k].kind}">${ITEMS[k].name} ${owned[k]}/${ITEMS[k].max}</span>`).join('')}
 
 /* ── 갱신 ── */
